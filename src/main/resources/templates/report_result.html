@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Результат отчета</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        .img-preview {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .no-image {
+            width: 100px;
+            height: 100px;
+            background: #f1f1f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #888;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="container">
+<th:block th:replace="fragments/navbar :: navbar"></th:block>
+<h2 class="mt-4">Результат отчета</h2>
+
+<table class="table table-bordered table-hover">
+
+    <thead class="table-dark">
+    <tr>
+        <th th:each="entry : ${rows[0].entrySet()}"
+            th:text="${entry.key}">
+        </th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="row : ${rows}">
+
+        <td th:each="entry : ${row.entrySet()}">
+
+            <div th:if="${entry.key.toLowerCase().contains('picture')
+                         or entry.key.toLowerCase().contains('изображ')}">
+
+                <img th:if="${entry.value != null and entry.value != ''}"
+                     th:src="@{${entry.value}}"
+                     class="img-preview"/>
+
+                <div th:if="${entry.value == null or entry.value == ''}"
+                     class="no-image">
+                    Нет изображения
+                </div>
+
+            </div>
+
+            <div th:if="${!(entry.key.toLowerCase().contains('picture')
+                             or entry.key.toLowerCase().contains('изображ'))}">
+
+                <span th:if="${entry.value != null}"
+                      th:text="${entry.value}"></span>
+
+                <span th:if="${entry.value == null}">
+                    —
+                </span>
+
+            </div>
+
+        </td>
+
+    </tr>
+    </tbody>
+
+</table>
+
+<a href="/procedures" class="btn btn-secondary mt-3">Назад</a>
+
+</body>
+</html>

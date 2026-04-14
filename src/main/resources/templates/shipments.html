@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Отгрузки</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+<th:block th:replace="fragments/navbar :: navbar"></th:block>
+<h2>Отгрузки</h2>
+
+<table class="table table-bordered">
+    <tr>
+        <th>ID</th>
+        <th>Дата</th>
+        <th>Клиент</th>
+        <th>Сумма</th>
+        <th>Оплачено</th>
+    </tr>
+
+    <tr th:each="s : ${shipments}">
+        <td th:text="${s.shipmentId}"></td>
+        <td th:text="${s.shipmentDate}"></td>
+        <td th:text="${s.clientId}"></td>
+        <td th:text="${s.totalAmount}"></td>
+        <td th:text="${s.isPaid}"></td>
+    </tr>
+</table>
+
+</body>
+</html>

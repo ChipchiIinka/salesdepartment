@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Процедуры</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-5">
+<th:block th:replace="fragments/navbar :: navbar"></th:block>
+<h2>Процедуры</h2>
+
+<div class="card p-4 shadow">
+
+    <label class="form-label">Выберите процедуру:</label>
+
+    <select id="procedureSelect" class="form-select mb-3" onchange="renderForm()">
+        <option value="">-- выбрать --</option>
+        <option value="findProduct">Поиск товара</option>
+        <option value="findClient">Поиск клиента</option>
+        <option value="shipmentsByDate">Отгрузки за период</option>
+        <option value="topProducts">ТОП товаров</option>
+        <option value="clientDebt">Задолженность клиента</option>
+        <option value="createShipment">Создание отгрузки</option>
+        <option value="makePayment">Создание оплаты</option>
+    </select>
+
+    <form id="dynamicForm" method="post">
+        <div id="formFields"></div>
+
+        <button class="btn btn-success mt-3">Выполнить</button>
+    </form>
+
+</div>
+
+<script>
+
+    function renderForm() {
+
+        const type = document.getElementById("procedureSelect").value;
+        const form = document.getElementById("dynamicForm");
+        const fields = document.getElementById("formFields");
+
+        fields.innerHTML = "";
+        form.action = "/procedures/" + type;
+
+        if (type === "findProduct" || type === "findClient") {
+            fields.innerHTML = `
+            <input name="name" class="form-control" placeholder="Введите название">
+        `;
+        }
+
+        else if (type === "shipmentsByDate") {
+            fields.innerHTML = `
+            <input type="date" name="from" class="form-control mb-2">
+            <input type="date" name="to" class="form-control">
+        `;
+        }
+
+        else if (type === "clientDebt") {
+            fields.innerHTML = `
+            <input name="clientId" class="form-control" placeholder="ID клиента">
+        `;
+        }
+
+        else if (type === "topProducts") {
+            fields.innerHTML = `<p class="text-muted">Без параметров</p>`;
+        }
+
+        else if (type === "createShipment") {
+            fields.innerHTML = `
+            <input name="clientId" class="form-control mb-3" placeholder="ID клиента">
+
+            <div id="items"></div>
+
+            <button type="button" class="btn btn-outline-primary mt-2" onclick="addItem()">Добавить товар</button>
+
+            <input type="hidden" name="itemsJson" id="itemsJson">
+        `;
+
+        }
+        else if (type === "makePayment") {
+            fields.innerHTML = `
+
+            <input name="shipmentId" class="form-control mb-3" placeholder="ID отгрузки">
+
+            <input name="clientId" class="form-control mb-3" placeholder="ID клиента">
+
+            <input name="amount" class="form-control mb-3" placeholder="Сумма">
+        `;
+        }
+    }
+
+    let items = [];
+
+    function addItem() {
+        items.push({product_id: "", quantity: ""});
+        renderItems();
+    }
+
+    function renderItems() {
+        let html = "";
+
+        items.forEach((item, i) => {
+            html += `
+        <div class="row mb-2">
+            <div class="col">
+                <input class="form-control" placeholder="product_id"
+                    onchange="items[${i}].product_id=this.value">
+            </div>
+            <div class="col">
+                <input class="form-control" placeholder="quantity"
+                    onchange="items[${i}].quantity=this.value">
+            </div>
+        </div>
+        `;
+        });
+
+        document.getElementById("items").innerHTML = html;
+    }
+
+    document.getElementById("dynamicForm").addEventListener("submit", function () {
+
+        const type = document.getElementById("procedureSelect").value;
+
+        if (type === "createShipment") {
+            document.getElementById("itemsJson").value = JSON.stringify(items);
+        }
+    });
+
+</script>
+
+</body>
+</html>
